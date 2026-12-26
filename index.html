@@ -37,10 +37,10 @@ button:focus-visible{outline:3px solid var(--zlato);outline-offset:2px}
 .scena canvas{position:absolute;inset:0;width:100%;height:100%}
 .slika,.naslov-slika{position:absolute;inset:0;overflow:hidden;background:#0c1122}
 .zavesa{position:absolute;inset:0;background:#0b0711;opacity:0;transition:opacity .32s ease;pointer-events:none}.zavesa.on{opacity:1}
-.slika{animation:pojavi-sliku .01s both}.slika img{position:absolute;top:0;left:0;width:100%;height:120%;object-fit:cover;object-position:var(--b) 0;animation:klizi 8s cubic-bezier(.3,0,.3,1) both}
+.slika{animation:pojavi-sliku .01s both}.slika{container-type:size}.slika img{position:absolute;top:0;left:0;height:120%;width:auto;min-width:100%;object-fit:cover;will-change:transform;transform:translateX(calc((100cqw - 100%)*var(--b)));animation:klizi 8s cubic-bezier(.3,0,.3,1) both}
 .slika.cela img{height:100%}
 @keyframes pojavi-sliku{from{opacity:0}}
-@keyframes klizi{from{object-position:var(--a) 0}}
+@keyframes klizi{from{transform:translateX(calc((100cqw - 100%)*var(--a)))}}
 .naslov-slika{background:linear-gradient(#0a1330,#0f1a3c)}.naslov-slika img{position:absolute;left:0;bottom:0;width:100%;height:90%;object-fit:cover;object-position:66% 100%;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
 .naslov-slika::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#0b0a16 80%)}
 .preko{background:linear-gradient(transparent 38%,#0b0a16e6 74%)!important;justify-content:flex-end!important;padding-bottom:12vh!important}
@@ -55,7 +55,7 @@ svg{display:block;width:100%;height:100%}
 .zad li::before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;background:var(--zlato);box-shadow:0 0 0 2px var(--noc)}.zad .gotovo{opacity:.75;text-decoration:line-through}.zad .gotovo::before{background:#5aa34a}
 .akc{color:var(--platno)}kbd{font:inherit;background:var(--zlato);color:var(--noc);padding:0 8px;margin-right:6px}@media(hover:none){.akc kbd{display:none}}
 .prelaz{animation:pojavi .7s both;font-size:26px;line-height:1.35}.prelaz p{max-width:620px}
-.film .gore{opacity:0;pointer-events:none}.film .pult .dugmad{opacity:.25}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}
+.film .gore{opacity:0;pointer-events:none}.film .pult .dugmad{opacity:.25}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}@media(orientation:landscape){.film .pult .dugmad{opacity:0}}
 .pult{background:var(--drvo)}
 .kilim{height:24px;background:var(--kilim) center/48px 24px;image-rendering:pixelated}
 .dugmad{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 16px 30px;height:230px}
@@ -105,7 +105,7 @@ dl{display:flex;gap:26px}dt{font-size:18px;opacity:.8}dd{font-size:28px;color:va
 .dpad{width:168px;height:76px}.akcije{width:164px;height:150px}.act{width:62px;height:62px;padding:17px}.b3,.b4{width:74px;height:74px;padding:20px}
 .dlg{left:50%;right:auto;transform:translateX(-50%);width:min(760px,96%);min-height:0;bottom:8px;padding:32px 16px 12px;gap:8px}.portret{width:72px;height:72px}
 .dlg .dalje{position:absolute;right:14px;bottom:12px}.dlg .red{padding-right:112px}.dlg .pripovedac p{padding-top:6px}.pripovedac .red{padding:0 112px 6px}
-.slika img{height:100%;animation-name:prilazi;object-position:50% 40%}@keyframes prilazi{from{transform:scale(1.07)}}
+.slika img{height:100%;width:100%;transform:none;animation-name:prilazi;object-position:50% 40%}@keyframes prilazi{from{transform:scale(1.07)}}
 .naslov-slika img{height:100%;object-position:50% 30%;-webkit-mask:none;mask:none}.naslov-slika::after{inset:0 45% 0 0;background:linear-gradient(90deg,#0b1020b0,transparent)}
 .naslovna{inset:0 auto 0 0;width:46%;padding:7vh 0 7vh 4vw;justify-content:center;gap:5vh}.naslovna p{font-size:22px;margin-top:14px}h1{width:min(38vw,470px);margin-inline:auto}.meni{width:240px}.meni button{width:100%}
 .tama{gap:12px;justify-content:safe center}.stih{font-size:21px;line-height:1.3}.savet{bottom:auto;top:78px}.mesto{top:20%}
@@ -753,8 +753,8 @@ const HD = (() => {
   }
   const beli = new Map();
   function crtaj(cx, q, fl, dah = 0) {
-    const [x, y, w, h, ax, ay] = q.r, U = q.G || G; cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; if (q.nagib) cx.rotate(q.nagib); if (q.diše && dah) cx.scale(1, 1 + dah);
-    if (fl) { const k = (q.s.src || q.s.width + (q.k || '') + Math.random()).length + q.id + x + ',' + y; let c = beli.get(k); if (!c) { let g;[c, g] = mk(w, h); g.drawImage(q.s, x, y, w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); beli.set(k, c); } cx.drawImage(c, -ax / U, -ay / U, w / U, h / U); }
+    const [x, y, w, h, ax, ay] = q.r, U = q.G || G; cx.imageSmoothingEnabled = true; if (q.nagib) cx.rotate(q.nagib); if (q.diše && dah) cx.scale(1, 1 + dah);
+    if (fl) { const k = q.id + (q.k || '') + q.s.width + '/' + x + ',' + y; let c = beli.get(k); if (!c) { let g;[c, g] = mk(w, h); g.drawImage(q.s, x, y, w, h, 0, 0, w, h); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); beli.set(k, c); } cx.drawImage(c, -ax / U, -ay / U, w / U, h / U); }
     else cx.drawImage(q.s, x, y, w, h, -ax / U, -ay / U, w / U, h / U);
     cx.imageSmoothingEnabled = false;
   }
@@ -825,7 +825,7 @@ const HD = (() => {
   function pomracenje(cx, x, y, q) { const r = 21, g = cx.createRadialGradient(x, y, r * .8, x, y, r * 4.2); g.addColorStop(0, `rgba(255,226,160,${.75 * q})`); g.addColorStop(.18, `rgba(240,170,110,${.3 * q})`); g.addColorStop(1, 'rgba(120,80,160,0)'); cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r * 4.2, 0, 7); cx.fill(); cx.globalAlpha = q; cx.fillStyle = '#ffe9b0'; cx.beginPath(); cx.arc(x, y, r + 1.2, 0, 7); cx.fill(); cx.fillStyle = '#0b0716'; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.globalAlpha = 1; }
   function pozadina(cx, ime, VW, tlo, VH, cam, cy) {
     if (ime === 'tamnica') return zid(cx, VW, tlo, cam, cy); const P = POZADINE[ime], im = BG[ime]; if (!P || !ima(im)) return false; const u = Math.max(P[2], (tlo + 6) / P[1]), w = im.naturalWidth * u, h = im.naturalHeight * u, y = tlo - P[1] * u + cy * .3, o = cam * .13 + w * .08;
-    cx.fillStyle = P[3]; cx.fillRect(0, 0, VW, tlo); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+    cx.fillStyle = P[3]; cx.fillRect(0, 0, VW, tlo); cx.imageSmoothingEnabled = true;
     for (let i = Math.floor(o / w); i * w - o < VW; i++) { cx.save(); cx.translate(i * w - o, y); if (i & 1) { cx.translate(w, 0); cx.scale(-1, 1); } cx.drawImage(im, 0, 0, w + .4, h); cx.restore(); }
     const g = cx.createLinearGradient(0, tlo - 26, 0, VH); g.addColorStop(0, P[4] + '00'); g.addColorStop(.3, P[4] + 'b0'); g.addColorStop(1, P[4]); cx.fillStyle = g; cx.fillRect(0, tlo - 26, VW, VH - tlo + 26); cx.imageSmoothingEnabled = false; return true;
   }
@@ -1306,7 +1306,7 @@ const Game = (() => {
     if (H.st === 'hurt') { H.vx *= 1 - dt * 5; if (H.t > .3 && H.hp > 0) H.st = 'move'; }
     const was = H.gr, vy = H.vy; move(H, dt); if (!was && H.gr && vy > 200) { puff(H.x, H.y, 7); H.land = .09; Snd.play('korak'); } H.land = (H.land || 0) - dt;
     if (H.gr && H.st === 'move' && Math.abs(H.vx) > 60) { H.step = (H.step || 0) - dt; if (H.step < 0) { H.step = .3; Snd.play('korak'); puff(H.x - H.dir * 5, H.y, 2, Art.bg(sc.bg).P.snow[0]); } }
-    if (H.st === 'roll' || (H.st === 'atk' && H.combo === 2 && H.t < .2)) { if (TICK % 3 === 0 && H.pic) gh.push({ ...H.pic, l: .2 }); }
+    if (H.st === 'roll' || (H.st === 'atk' && H.combo === 2 && H.t < .2)) { if (H.pic && (H.gt = (H.gt || 0) - dt) <= 0) { H.gt = .05; gh.push({ ...H.pic, l: .2 }); } }
     const lo = lock ? lock[0] : 6, hi = lock ? lock[1] : sc.w + 30; H.x = clamp(H.x, lo, hi);
     if (H.gr && [-26, 26].every(d => floorAt(H.x + d, H.y)) && !lock) H.safe = H.x;
     if (H.y > 110) { H.y = -30; H.vy = 0; H.x = H.safe; H.inv = 0; H.st = 'move'; if (hurt(1, 0)) { H.vx = 0; H.vy = 0; } }
@@ -1368,8 +1368,8 @@ const Game = (() => {
     if (G.film) return; const dug = H.cut && G.camT, mir = sc.mir || G.safe, cilj = G.mode === 'dialog' ? (dug ? 1.32 : (() => { const o = sagovornik(); return clamp(W0 / (o ? Math.abs(o.x - H.x) + 78 : 160), 1, 1.55); })()) : G.kadrT ? 1.26 : G.ui.boss ? 1 : lock ? 1.06 : mir ? 1.24 : 1.12;
     if (Math.abs(cilj - Z) < .002) return; const c = cam + VW / 2; Z += (cilj - Z) * Math.min(1, dt * 2.6); mera(); cam = clamp(c - VW / 2, 0, Math.max(0, sc.w - VW)); }
   function update(dt) {
-    TICK++; gh = gh.filter(q => (q.l -= dt) > 0); if (G.flash && (G.flash.l -= dt) <= 0) G.flash = null;
-    if (!Art.bg(sc.bg).P.zid && TICK % 130 < 1) for (const o of [H, ...N, ...E]) if (o.hp !== 0 && o.k !== 'vuk' && o.a !== 'mrtav' && o.a !== 'leži') for (let i = 0; i < 4; i++) P.push({ x: o.x + o.dir * (9 + i * 2), y: o.y - 38, vx: o.dir * rnd(6, 18), vy: rnd(-9, -3), l: rnd(.5, 1), c: '#eef4ff70', s: 2, g: -8 }); // dah na hladnoći
+    TICK += Math.max(.25, dt * 60); gh = gh.filter(q => (q.l -= dt) > 0); if (G.flash && (G.flash.l -= dt) <= 0) G.flash = null;
+    if (!Art.bg(sc.bg).P.zid && TICK % 130 < Math.max(.25, dt * 60)) for (const o of [H, ...N, ...E]) if (o.hp !== 0 && o.k !== 'vuk' && o.a !== 'mrtav' && o.a !== 'leži') for (let i = 0; i < 4; i++) P.push({ x: o.x + o.dir * (9 + i * 2), y: o.y - 38, vx: o.dir * rnd(6, 18), vy: rnd(-9, -3), l: rnd(.5, 1), c: '#eef4ff70', s: 2, g: -8 }); // dah na hladnoći
     for (const [x, s, fy = 0] of sc.fires) if (Math.random() < dt * 5 && Math.abs(x - cam - VW / 2) < VW) P.push({ x: x + rnd(-5, 5), y: fy - 14, vx: rnd(-9, 14), vy: rnd(-42, -18), l: rnd(.6, 1.5), c: Math.random() < .5 ? '#ff9a4a' : '#ffd98a', s: 1, g: -12 });
     tm += dt; G.ecl = G.eclT ? Math.min(1, G.ecl + dt * .4) : Math.max(0, G.ecl - dt * .4); G.sev = Math.max(0, (G.sev || 0) - dt * 1.6); if (G.mode === 'play' && !H.cut) G.stats.t += dt;
     for (const k in G.buf) G.buf[k] -= dt;
@@ -1493,16 +1493,20 @@ const Game = (() => {
     for (const f of flies) { const x = ((f[0] - tm * 14 * f[2] + Math.sin(tm + f[3]) * 9) % 520 + 520) % 520, y = (f[1] + tm * 28 * f[2]) % 300; if (x < VW) Art.R(cx, '#ffffff', x, y, f[2] > 1.1 ? 2 : 1, f[2] > 1.1 ? 2 : 1); }
   }
   let last = 0, acc = 0;
+  let gl = 1 / 60, sporo = 0, meren = 0, slab = 0;
   function frame(t) {
-    requestAnimationFrame(frame); let dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+    requestAnimationFrame(frame); const sir = (t - last) / 1000 || 0; let dt = Math.min(.05, sir); last = t;
+    if (dt > .002 && dt < .034) { gl += (dt - gl) * .12; if (Math.abs(dt - gl) < gl * .3) dt = gl; } // sitna odstupanja ekrana ne prenose se na kretanje
+    if (sc && G.mode !== 'title' && !G.paused && !G.film && sir < .25) { meren++; if (sir > .023) sporo++; if (meren >= 90) { if (sporo > 45 && slab < 3 && Q0 > 2) { slab++; prilagodi(); } meren = sporo = 0; } } // slabiji uređaj dobija nešto grublju sliku umesto trzanja
     if (!cx) return; if (G.mode === 'title' || !sc) { tm += dt; drawTitle(); return; }
     if (!G.paused) step(dt); draw();
   }
   function step(dt) {
     if (fade !== fadeTo) { fade += sgn(fadeTo - fade) * dt * 2.2; if (Math.abs(fade - fadeTo) < .04) { fade = fadeTo; if (fade === 1 && fadeCb) { const f = fadeCb; fadeCb = null; f(); return; } } }
-    if (stop > 0) { stop -= dt; return; } acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; const k = G.slow > 0 ? .3 : 1; G.slow = Math.max(0, (G.slow || 0) - 1 / 60); update(k / 60); if (stop > 0) { acc = 0; break; } }
+    if (stop > 0) { stop -= dt; return; } const n = Math.max(1, Math.ceil(dt * 55)), d = dt / n; for (let i = 0; i < n && !(stop > 0); i++) { const k = G.slow > 0 ? .3 : 1; G.slow = Math.max(0, (G.slow || 0) - d); update(k * d); } // korak prati ekran (60 ili 120 Hz), pa nema preskakanja
   }
-  function mount(c) { cv = c; cx = c.getContext('2d'); const fit = () => { if (G.film) return; const r = c.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; const port = r.height > r.width * .8, s = port ? Math.max(r.width / 248, r.height / 298) : Math.max(r.height / 212, r.width / 505); S0 = s; W0 = Math.max(120, Math.round(r.width / s)); V0 = Math.max(120, Math.round(r.height / s)); VW = W0; VH = V0; Q = Math.max(2, Math.min(6, Math.round(s * (devicePixelRatio || 1)))); while (Q > 2 && VW * VH * Q * Q > 5e6) Q--; Q0 = Q; c.width = VW * Q; c.height = VH * Q; mera(); cx.setTransform(Q, 0, 0, Q, 0, 0); cx.imageSmoothingEnabled = false; }; const ro = new ResizeObserver(fit); ro.observe(c.parentElement); fit(); }
+  let prilagodi = () => { };
+  function mount(c) { cv = c; cx = c.getContext('2d', { alpha: false }); const fit = () => { if (G.film) return; const r = c.parentElement.getBoundingClientRect(); if (!r.width || !r.height) return; const port = r.height > r.width * .8, s = port ? Math.max(r.width / 248, r.height / 298) : Math.max(r.height / 212, r.width / 505); S0 = s; W0 = Math.max(120, Math.round(r.width / s)); V0 = Math.max(120, Math.round(r.height / s)); VW = W0; VH = V0; Q = Math.max(2, Math.min(6, Math.round(s * (devicePixelRatio || 1)))); Q = Math.max(2, Q - slab); while (Q > 2 && VW * VH * Q * Q > 3.4e6) Q--; Q0 = Q; c.width = VW * Q; c.height = VH * Q; mera(); cx.setTransform(Q, 0, 0, Q, 0, 0); cx.imageSmoothingEnabled = false; }; prilagodi = fit; const ro = new ResizeObserver(fit); ro.observe(c.parentElement); fit(); }
   flies = Array.from({ length: 70 }, () => [Math.random() * 520, Math.random() * 300, rnd(.4, 1.3), Math.random() * 6]);
   requestAnimationFrame(frame);
   const pause = v => { G.paused = v; G.inp = { l: 0, r: 0 }; v ? Snd.stop() : Snd.go(); emit({ pause: v }); };
@@ -1547,7 +1551,7 @@ function Dpad() { // jedan prst klizi između levo i desno
 const Crtez = ({ k }) => { const r = useRef(); useEffect(() => { Art.bust(r.current.getContext('2d'), k); }, [k]); return html`<canvas class="portret" ref=${r} width="64" height="64"/>`; };
 
 const Portret = ({ k }) => PORTRETI[k] ? html`<img class="portret" src=${PORTRETI[k]} alt="" draggable="false"/>` : html`<${Crtez} k=${k}/>`; // ko nema svoju sliku, crta ga igra
-const VIDI = .38, mesto = c => Math.max(0, Math.min(100, (c - VIDI / 2) / (1 - VIDI) * 100)).toFixed(1) + '%';
+const VIDI = .38, mesto = c => Math.max(0, Math.min(1, (c - VIDI / 2) / (1 - VIDI))).toFixed(3);
 const Slika = ({ k }) => { const [src, a, b] = SLIKE[k]; return html`<div class=${'slika ' + (['valjevo', 'vrane', 'pomracenje', 'orasac'].includes(k) ? 'cela' : '')}><img src=${src} alt="" draggable="false" style=${{ '--a': mesto(a), '--b': mesto(b) }}/></div>`; };
 
 function Dialog({ d }) {
