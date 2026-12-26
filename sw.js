@@ -1,5 +1,5 @@
 // Igra radi i bez interneta: prvo probaj novu verziju sa mreže, a ako mreže nema, koristi sačuvanu.
-const KES = 'hajduk-1', FAJLOVI = ['./', 'manifest.webmanifest', 'ikona-180.png', 'ikona-192.png', 'ikona-512.png'];
+const KES = 'hajduk-2', FAJLOVI = ['./', 'manifest.webmanifest', 'ikona-180.png', 'ikona-192.png', 'ikona-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(KES).then(k => k.addAll(FAJLOVI)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(s => Promise.all(s.filter(n => n.startsWith('hajduk-') && n !== KES).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
